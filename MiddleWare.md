@@ -24,6 +24,7 @@ export class LoggerMiddleware {
 
 
 ```
+* 주의 : 미들웨어를 작성할 때는 req, res, next()는 반드시 필요하다!
 
 ### 미들웨어 적용
 
