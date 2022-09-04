@@ -15,7 +15,7 @@
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class LoggerMiddleware {
+export class LoggerMiddleware implements NestMiddleware {
   use(req, res, next) {
     console.log('Request...');
     next();
@@ -29,15 +29,15 @@ export class LoggerMiddleware {
 ### 미들웨어 적용
 
 ```
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { CatsModule } from './cats/cats.module';
 
 @Module({
   imports: [CatsModule],
 })
-export class AppModule {
-  configure(consumer) {
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(LoggerMiddleware)
       .forRoutes('cats');
@@ -48,21 +48,26 @@ export class AppModule {
 
 ```
 
-import { Module, RequestMethod } from '@nestjs/common';
+import { Module, NestModule, RequestMethod, MiddlewareConsumer } from '@nestjs/common';
 import { LoggerMiddleware } from './common/middleware/logger.middleware';
 import { CatsModule } from './cats/cats.module';
 
 @Module({
   imports: [CatsModule],
 })
-export class AppModule {
-  configure(consumer) {
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(LoggerMiddleware)
       .forRoutes({ path: 'cats', method: RequestMethod.GET });
   }
 }
 ```
+### 라우트 와일드 카드
+```
+forRoutes({ path: 'ab*cd', method: RequestMethod.ALL });
+```
+
 
 ### MiddlewareConsumer
 
@@ -87,6 +92,7 @@ export class AppModule {
   }
 }
 ```
+
 
 ### 기능적 미들웨어
 
